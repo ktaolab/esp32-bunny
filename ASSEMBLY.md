@@ -37,9 +37,9 @@ USB-C: plug a 90° USB-C male→female "L" adapter (flat body, male plug stickin
 into the ESP32's native-USB port before the board goes in. It lies along the floor pointing BACKWARD; its socket sits in a short
 tunnel in the bunny's bottom (back). Use a normal straight USB-C cable for power + flashing. The pocket assumes the port is 5.5 mm toward the bunny's
 left of the board centre (`USB_PORT_Y`); measure yours.
-BOOT: one pin-hole in the chest (a paperclip presses the ESP32's BOOT button, about 30 mm up from the USB end).
+BOOT: one pin-hole in the chest (a paperclip presses the ESP32's BOOT button, about 28 mm up from the USB end).
 RST is up inside the head and has no hole: to reset, unplug and replug the USB-C cable.
-Board assumed: HW-678 / YD-ESP32-S3 style dual-USB-C clone, PCB 57 x 28.1 mm + a 6.2 mm antenna tab. The top clip
+Board: dual-USB-C ESP32-S3-N16R8 clone, PCB 57 x 28 mm, 63.3 mm with the antenna tab (seller drawing). The top clip
 (`board_cap`) slides down the two posts and grips that antenna tab.
 
 ## ESP32 pin map (only the 7 pins at the USB end can take jumpers)
