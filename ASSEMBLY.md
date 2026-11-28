@@ -8,7 +8,7 @@ Render: `~/bin/blender -b -P render/standing.py -- standing render/standing_fron
 |---|---|
 | torso | print upright on its flat bottom |
 | head | print upright on its flat bottom (the neck socket) |
-| arm_L/R, leg_L/R | print lying on their side; 5 walls, 30% gyroid; each has a D-shaped peg |
+| arm_L/R, leg_L/R, ear_L/R | 5 walls, 30% gyroid; arms and ears have round turning plugs, legs D-shaped fixed plugs |
 | oled_clamp, board_cap | small parts that hold the screen and the board |
 | puck_cup, puck_lid_column | 80 × 8.5 mm Qi base; the lid prints flat with the post pointing up |
 
@@ -30,8 +30,8 @@ Render: `~/bin/blender -b -P render/standing.py -- standing render/standing_fron
    behind the ESP32's pins, through the neck, to the USB-end pins: SDA→GPIO13, SCL→GPIO14, VCC→5V (via a 1-to-2 Y jumper),
    GND→GND. No rotation needed in code. Rows 0–15 of the screen are yellow: use them for a status bar (battery, heart, Wi-Fi).
 5. **Head:** lower it onto the neck collar so the three lugs drop into the notches, then twist 20° to lock (plug the OLED jumpers in first).
-6. **Arms and legs:** push each D-peg into its matching hole, flat side up. Add a drop of super glue if it's loose.
-   The ears are part of the head, so they need no assembly.
+6. **Arms and ears** have round plugs: push them in snug and they turn and hold their pose by friction (0.15 mm fit).
+   **Legs** have D-shaped plugs (flat side up) and stay put; add a drop of super glue if they're loose.
 
 USB-C: plug a 90° USB-C male→female "L" adapter (flat body, male plug sticking out of the flat face, ~25 × 13 × 7.5 mm)
 into the ESP32's native-USB port before the board goes in. It lies along the floor pointing BACKWARD; its socket sits in a short
