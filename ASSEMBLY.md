@@ -23,7 +23,7 @@ Render: `~/bin/blender -b -P render/standing.py -- standing render/standing_fron
    - Runs while it's on the Qi pad, or from a USB-C cable in the socket on its bottom (which also uploads code).
 2. **Torso:** push it onto the column.
 3. **ESP32:** USB end DOWN, component side FRONT, pins BACK. Lower it through the neck until its bottom corners sit on the
-   shelves behind the front lips. Press `board_cap` down over the two posts to hold the top edge.
+   shelves behind the front lips. Press `board_cap` down over the two posts so its slot grips the antenna tab.
 4. **OLED (no soldering):** mount it the normal way up, with the yellow strip and the header at the top. Bend its straight pins
    up about 15°, so the plugs run level once the face is tilted. Seat it glass-first against the face bezel and fix `oled_clamp`
    with 2 M2×6 screws. Push 4 female jumpers on. They run straight back over the top of the ESP32, then the wires drop down
@@ -37,9 +37,10 @@ USB-C: plug a 90° USB-C male→female "L" adapter (flat body, male plug stickin
 into the ESP32's native-USB port before the board goes in. It lies along the floor pointing BACKWARD; its socket sits in a short
 tunnel in the bunny's bottom (back). Use a normal straight USB-C cable for power + flashing. The pocket assumes the port is 5.5 mm toward the bunny's
 left of the board centre (`USB_PORT_Y`); measure yours.
-BOOT / RST: the two pin-holes in the belly (BOOT on the bunny's left, RST on its right) guide a paperclip onto the
-buttons. Their positions (`BUTTONS`: 6.5 mm either side of the centre, 13 mm up from the USB edge) are estimates; measure
-your board and update them before printing the torso.
+BOOT: one pin-hole in the chest (a paperclip presses the ESP32's BOOT button, about 30 mm up from the USB end).
+RST is up inside the head and has no hole: to reset, unplug and replug the USB-C cable.
+Board assumed: HW-678 / YD-ESP32-S3 style dual-USB-C clone, PCB 57 x 28.1 mm + a 6.2 mm antenna tab. The top clip
+(`board_cap`) slides down the two posts and grips that antenna tab.
 
 ## ESP32 pin map (only the 7 pins at the USB end can take jumpers)
 ESP32 faces forward (parts toward the face), USB end down. J1 is on the bunny's RIGHT, J3 on its LEFT.
