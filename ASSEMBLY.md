@@ -23,7 +23,7 @@ Render: `~/bin/blender -b -P render/standing.py -- standing render/standing_fron
    - Runs while it's on the Qi pad, or from a USB-C cable in the socket on its bottom (which also uploads code).
 2. **Torso:** push it onto the column.
 3. **ESP32:** USB end DOWN, component side FRONT, pins BACK. Lower it through the neck until its bottom corners sit on the
-   shelves behind the front lips. Press `board_cap` down over the two posts so its slot grips the antenna tab.
+   shelves behind the front lips. Slide the U-shaped board clip (`board_cap`) down: its two legs go into the sockets at the top of the neck ring and its slot grips the antenna tab.
 4. **OLED (no soldering):** mount it the normal way up, with the yellow strip and the header at the top. Bend its straight pins
    up about 15°, so the plugs run level once the face is tilted. Seat it glass-first against the face bezel and fix `oled_clamp`
    with 2 M2×6 screws. Push 4 female jumpers on. They run straight back over the top of the ESP32, then the wires drop down
