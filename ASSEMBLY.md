@@ -49,8 +49,10 @@
 
 ## 4. ESP32 into the body
 12. Hold the board **USB end down, parts facing the front (the face side), pins toward the back**.
-13. Lower it through the neck. The **L-adapter slides into its pocket** along the floor, and its socket lines up with the
-    **tunnel in the bunny's bottom**. The board's bottom corners sit on 2 small shelves.
+13. Put a **small dab of hot glue or super glue** on the floor of the adapter's saddle, the U-shaped trough at the bottom of
+    the body. Then lower the board through the neck. The **L-adapter drops into the saddle**, with its closed end against the
+    stop wall, and its socket lines up with the **tunnel in the bunny's bottom**. The board's bottom corners sit on 2 small
+    shelves, held front and back. The saddle takes the push when you plug a cable in, so the ESP32's USB port isn't strained.
 14. Slide the **U-shaped board clip** down. Its 2 legs go into the sockets at the top of the neck ring, and its slot grips the
     ESP32's **antenna tab**.
 15. Let the 4 OLED jumper ends (GPIO13, GPIO14, GND and the spare Y leg = 5V) hang out of the neck.
