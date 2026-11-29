@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bunny assembly</title><style>
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:16px;color:#223;background:#f6f8f6;line-height:1.5}
+h1{color:#3d6b4c} h2{color:#3d6b4c;margin-top:28px;border-bottom:2px solid #cfe0d4;padding-bottom:4px}
+img{width:100%;border-radius:12px;margin:10px 0} table{border-collapse:collapse;width:100%;background:#fff;font-size:.92em}
+td,th{border:1px solid #ccd;padding:6px 8px;text-align:left} th{background:#e7efe9}
+code,pre{background:#fff;border-radius:6px} pre{padding:10px;overflow-x:auto} li{margin:4px 0}
+a.back{display:inline-block;margin-bottom:8px;color:#1d4f8f}</style></head><body>
+<a class="back" href="./">← download page</a>
+<h1>How to assemble the bunny</h1>
+<h2>What you need</h2>
+<p><strong>Printed parts:</strong> body (torso), head, base cup, base lid (with the post), board clip (U-shaped), OLED clamp (2 halves),
+2 arms, 2 legs, 2 ears.</p>
+<p><strong>Electronics:</strong>
+- ESP32-S3-N16R8 board (dual USB-C)
+- 0.96" OLED, yellow/blue, I2C, 4 pins
+- Acxico Qi receiver (coil, board and ferrite sheet)
+- Silkland 90° USB-C adapter (the flat "L" one)
+- 1 × 1N5819 diode
+- 6-inch female-to-female jumper wires
+- MagSafe steel ring sticker (optional)</p>
+<p><strong>Hardware:</strong>
+- 5 × M2 × 6 mm self-tapping screws (2 for the OLED clamp, 3 for the base lid)
+- small pliers
+- soldering iron, or heat-shrink / tape for 2 joints
+- super glue (optional, for the legs)</p>
+<p><strong>Before you start:</strong> check every printed hole and plug is clean. Pick off any support bits and brim edges.</p>
+<hr />
+<p><img src="images/standing_front.png" alt="the finished bunny"></p>
+<h2>1. Base (Qi charging)</h2>
+<ol>
+<li>Lay the <strong>Qi coil copper-side DOWN</strong> in the rectangular frame in the base cup.</li>
+<li>Trim the black <strong>ferrite sheet</strong> with scissors to fit the frame, and lay it <strong>on top</strong> of the coil.</li>
+<li>Put the little <strong>Qi board</strong> in the pocket beside the coil. Its 2 thin coil wires are already soldered; leave them alone.</li>
+<li><strong>Red wire (+5V):</strong> solder or twist the <strong>1N5819 diode</strong> onto it, with the <strong>stripe end away from the Qi board</strong>. Then add
+   a jumper wire to the stripe end, and cover the joint with heat-shrink or tape.</li>
+<li><strong>Black wire (GND):</strong> join it to another jumper wire, and cover that joint too.</li>
+<li>Feed both jumper wires <strong>up through the hollow post</strong> in the base lid, from underneath.</li>
+<li>Put the lid on and fix it with <strong>3 × M2 × 6 screws</strong>.</li>
+<li>Optional: stick the <strong>MagSafe ring</strong> into the round recess under the base.</li>
+</ol>
+<h2>2. Body onto the base</h2>
+<ol>
+<li>Pull the 2 wires out of the top of the post, then <strong>push the body down onto the post</strong>. The wires come up inside the
+   body.</li>
+</ol>
+<h2>3. Get the ESP32 ready, outside the body (much easier than inside)</h2>
+<ol>
+<li>Plug the <strong>USB-C L-adapter</strong> into the ESP32's USB-C port <strong>nearer the bunny's left</strong>: with the parts facing you and the
+    USB end down, that's the right-hand port. Its flat body should point toward the pin side (the back).</li>
+<li>Plug the jumpers onto the <strong>bottom 6 pins</strong> (the USB end). Pin 22 is the one nearest the USB ports.<ul>
+<li>Qi <strong>red (via the diode)</strong> → <strong>5V</strong> (J1 pin 21), through a <strong>Y-jumper</strong>. The other leg of the Y is for the OLED's VCC.</li>
+<li>Qi <strong>black</strong> → <strong>GND</strong> (J3 pin 21).</li>
+<li>3 more jumpers for the OLED, <strong>free ends for now</strong>: one on <strong>GPIO13</strong> (J1 pin 19), one on <strong>GPIO14</strong> (J1 pin 20) and one on
+  <strong>GND</strong> (J1 pin 22).</li>
+</ul>
+</li>
+</ol>
+<h2>4. ESP32 into the body</h2>
+<ol>
+<li>Hold the board <strong>USB end down, parts facing the front (the face side), pins toward the back</strong>.</li>
+<li>Lower it through the neck. The <strong>L-adapter slides into its pocket</strong> along the floor, and its socket lines up with the
+    <strong>tunnel in the bunny's bottom</strong>. The board's bottom corners sit on 2 small shelves.</li>
+<li>Slide the <strong>U-shaped board clip</strong> down. Its 2 legs go into the sockets at the top of the neck ring, and its slot grips the
+    ESP32's <strong>antenna tab</strong>.</li>
+<li>Let the 4 OLED jumper ends (GPIO13, GPIO14, GND and the spare Y leg = 5V) hang out of the neck.</li>
+</ol>
+<h2>5. Screen into the head</h2>
+<ol>
+<li>Bend the OLED's <strong>4 header pins up about 15°</strong> with pliers, so they angle up slightly.</li>
+<li>Push the OLED into the head from below, <strong>glass first, yellow strip and pins at the top</strong>, against the window frame.</li>
+<li>Fit the <strong>2 OLED clamp halves</strong> behind it and screw each down with <strong>1 × M2 × 6</strong>. Snug, not tight, or the glass can crack.</li>
+<li>Plug the 4 jumpers onto the OLED pins:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>OLED pin</th>
+<th>jumper from the ESP32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>Y-jumper leg (5V)</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO14</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO13</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Head on</h2>
+<ol>
+<li>Tuck the spare wire into the back of the head.</li>
+<li>Lower the head onto the neck so the <strong>3 lugs drop into the 3 notches</strong>, then <strong>twist 20° to lock</strong>.</li>
+</ol>
+<h2>7. Arms, legs and ears</h2>
+<ol>
+<li><strong>Legs:</strong> the plugs are D-shaped. Turn them <strong>flat side up</strong> and push them in. Add a drop of super glue if loose.</li>
+<li><strong>Arms:</strong> round plugs. Push them in snug. They turn and hold their pose.</li>
+<li><strong>Ears:</strong> round plugs into the 2 holes on top of the head. Turn them to set the fold.</li>
+</ol>
+<h2>8. Power and code</h2>
+<ul>
+<li><strong>Power:</strong> set it on the Qi pad (a magnetic one snaps on), <strong>or</strong> plug a USB-C cable into the socket at the <strong>back of its
+  bottom</strong>. The USB-C socket also uploads code.</li>
+<li><strong>BOOT:</strong> the small hole in the chest. Push a paperclip in gently to press the BOOT button, only needed if an upload
+  fails.</li>
+<li><strong>Reset:</strong> unplug and replug the power. There's no reset hole.</li>
+<li><strong>Code:</strong></li>
+</ul>
+<pre><code class="language-cpp">#include &lt;Wire.h&gt;
+Wire.begin(13, 14);   // OLED on SDA = GPIO13, SCL = GPIO14 (I2C address usually 0x3C)
+// Use the U8g2 or Adafruit_SSD1306 library. No screen rotation needed.
+// The top 16 rows of the screen are yellow: use them for a status bar.
+</code></pre>
+<p><img src="images/wiring.png" alt="wiring diagram"></p>
+<h2>Pin map (only the 7 pins nearest the USB end take jumpers)</h2>
+<p>ESP32 faces the front, USB end down. J1 is on the bunny's <strong>right</strong>, J3 on its <strong>left</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>pin</th>
+<th>J1 (right)</th>
+<th>use</th>
+<th>J3 (left)</th>
+<th>use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19</td>
+<td>GPIO13</td>
+<td>OLED SDA</td>
+<td>GPIO20</td>
+<td>USB data, don't use</td>
+</tr>
+<tr>
+<td>20</td>
+<td>GPIO14</td>
+<td>OLED SCL</td>
+<td>GPIO19</td>
+<td>USB data, don't use</td>
+</tr>
+<tr>
+<td>21</td>
+<td>5V</td>
+<td>Y-jumper: Qi 5V (through the diode) + OLED VCC</td>
+<td>GND</td>
+<td>Qi GND</td>
+</tr>
+<tr>
+<td>22</td>
+<td>GND</td>
+<td>OLED GND</td>
+<td>GND</td>
+<td>spare</td>
+</tr>
+<tr>
+<td>16–18</td>
+<td>GPIO10, 11, 12</td>
+<td>spare</td>
+<td>GPIO48 (RGB LED), 47, 21</td>
+<td>spare</td>
+</tr>
+</tbody>
+</table>
+</body></html>
