@@ -588034,4 +588034,13 @@ M73 P100 R0
 ; estimated printing time (normal mode) = 1h 20m 26s
 ; estimated first layer printing time (normal mode) = 6m 0s
 
+; ams_info = begin
+; paint_info = [{"material_type":"PLA","paint_color":[255,255,255],"paint_index":0}]
+; ams_info = end
 
+; statistics = begin
+; used_filament = 7.79
+; print_time = 1h 20m 26s
+; model_size = 190.51,47.62,32.60
+; total_layers = 204
+; statistics = end
