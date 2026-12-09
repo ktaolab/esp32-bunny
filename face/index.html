@@ -25,6 +25,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 </ol>
 <label class="small"><input type="checkbox" id="erase"> erase the whole chip first (only if it misbehaves after installing)</label><br><br>
 <button id="go">Install</button>
+<button id="mon" style="margin-top:10px;background:#6b5b73">Show start-up log (20 s)</button>
 <progress id="p" value="0" max="1" hidden></progress>
 <div id="log" hidden></div>
 </div>
@@ -97,6 +98,25 @@ $("go").onclick = async () => {
     try { await transport?.disconnect(); } catch {}
     $("go").disabled = false;
   }
+};
+$("mon").onclick = async () => {
+  $("mon").disabled = true; term.clean();
+  let port, reader, timer;
+  try {
+    port = await pickPort();
+    await port.open({ baudRate: 115200 });
+    // restart the board (EN low through RTS, BOOT left high) so we catch it from the very start
+    await port.setSignals({ dataTerminalReady: false, requestToSend: true });
+    await new Promise(r => setTimeout(r, 150));
+    await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+    term.writeLine("— board restarted, log follows —");
+    reader = port.readable.getReader();
+    timer = setTimeout(() => reader.cancel(), 20000);
+    const dec = new TextDecoder();
+    for (;;) { const { value, done } = await reader.read(); if (done) break; log(dec.decode(value, { stream: true })); }
+    term.writeLine("\n— end (screenshot this) —");
+  } catch (e) { term.writeLine("\n❌ " + (e.message || e)); }
+  finally { clearTimeout(timer); try { reader?.releaseLock(); } catch {} try { await port?.close(); } catch {} $("mon").disabled = false; }
 };
 </script>
 </body></html>
