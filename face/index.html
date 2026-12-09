@@ -13,7 +13,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 .small{font-size:13px;color:#777}
 </style></head><body>
 <h1>🐰 Bunny Face</h1>
-<div class="small">Firmware <b id="ver">v0.1.0</b> for the YD-ESP32-S3 + 1.28" round GC9A01 display. 13 moods, blinking, wandering eyes, auto mood cycle, phone control over Wi-Fi.</div>
+<div class="small">Firmware <b id="ver">v0.1.1</b> for the YD-ESP32-S3 + 1.28" round GC9A01 display. 13 moods, blinking, wandering eyes, auto mood cycle, phone control over Wi-Fi.</div>
 <img src="faces.png" alt="all 13 faces">
 
 <h2>1 · Install from this phone (USB cable)</h2>
@@ -49,14 +49,14 @@ Later updates don't need the cable: on the control page, under <i>Install firmwa
 
 <h2>Downloads</h2>
 <div class="card">
-<a href="fw/bunny-face-v0.1.0-full.bin" download>bunny-face-v0.1.0-full.bin</a> – cable install at address 0x0<br>
-<a href="fw/bunny-face-v0.1.0-ota.bin" download>bunny-face-v0.1.0-ota.bin</a> – Wi-Fi update from the control page
+<a href="fw/bunny-face-v0.1.1-full.bin" download>bunny-face-v0.1.1-full.bin</a> – cable install at address 0x0<br>
+<a href="fw/bunny-face-v0.1.1-ota.bin" download>bunny-face-v0.1.1-ota.bin</a> – Wi-Fi update from the control page
 </div>
 
 <script type="module">
 import { ESPLoader, Transport } from "./lib/esptool.js";
 import { serial as usbSerial } from "./lib/serial-polyfill.js";
-const FW = "fw/bunny-face-v0.1.0-full.bin";
+const FW = "fw/bunny-face-v0.1.1-full.bin";
 const $ = id => document.getElementById(id);
 const log = s => { $("log").hidden = false; $("log").textContent += s; $("log").scrollTop = 1e9; };
 const term = { clean() { $("log").textContent = ""; }, writeLine(s) { log(s + "\n"); }, write(s) { log(s); } };
