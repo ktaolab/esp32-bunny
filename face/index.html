@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bunny Face – install from your phone</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff6ec;color:#2b1e28;margin:0;padding:16px;max-width:640px;margin:auto;line-height:1.45}
+h1{font-size:24px;margin:6px 0}h2{font-size:18px;margin:22px 0 6px}
+.card{background:#fff;border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 4px #0002}
+button{font-size:17px;border:0;border-radius:14px;padding:14px 20px;background:#f07a8c;color:#fff;font-weight:600;width:100%}
+button:disabled{background:#ccc}progress{width:100%;height:16px;margin-top:10px}
+#log{font:12px ui-monospace,monospace;white-space:pre-wrap;background:#2b1e28;color:#eee;border-radius:10px;padding:10px;max-height:220px;overflow:auto;margin-top:10px}
+img{width:100%;border-radius:12px}ol{padding-left:20px}li{margin:4px 0}code{background:#0001;padding:1px 4px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #0001;padding:5px;text-align:left}
+.small{font-size:13px;color:#777}
+</style></head><body>
+<h1>🐰 Bunny Face</h1>
+<div class="small">Firmware <b id="ver">v0.1.0</b> for the YD-ESP32-S3 + 1.28" round GC9A01 display. 13 moods, blinking, wandering eyes, auto mood cycle, phone control over Wi-Fi.</div>
+<img src="faces.png" alt="all 13 faces">
+
+<h2>1 · Install from this phone (USB cable)</h2>
+<div class="card">
+<ol>
+<li>Open this page in <b>Chrome</b> on the phone.</li>
+<li>Plug the bunny into the phone with a USB-C to USB-C cable. Use the board's <b>COM</b> port (the bunny's back socket).</li>
+<li>Tap <b>Install</b>, pick the device in the list (<i>USB Single Serial</i> / <i>CH343</i>, or <i>USB JTAG/serial</i> on the other port), and allow it.</li>
+</ol>
+<label class="small"><input type="checkbox" id="erase"> erase the whole chip first (only if it misbehaves after installing)</label><br><br>
+<button id="go">Install</button>
+<progress id="p" value="0" max="1" hidden></progress>
+<div id="log" hidden></div>
+</div>
+
+<h2>2 · Control it</h2>
+<div class="card">
+<ol>
+<li>On the phone, join the Wi-Fi <b>BunnyFace-XXXX</b>, password <code>bunnybunny</code>. The name shows on the screen for 3 s at start-up.</li>
+<li>The control page pops up (or open <b>http://192.168.4.1</b>). If Android says "no internet", choose <i>stay connected</i>.</li>
+<li>Tap a face. It holds for the time you choose, then the auto mood cycle takes over again. Untick <i>Auto mood</i> to keep one face.</li>
+</ol>
+Later updates don't need the cable: on the control page, under <i>Install firmware</i>, pick <code>bunny-face-…-ota.bin</code> (download it below while on normal Wi-Fi/data first).
+</div>
+
+<h2>Wiring (display → ESP32-S3, J1 header at the USB end)</h2>
+<div class="card"><table>
+<tr><th>Display</th><th>ESP32-S3</th></tr>
+<tr><td>VCC</td><td>3V3</td></tr><tr><td>GND</td><td>GND</td></tr>
+<tr><td>SCL</td><td>GPIO 12</td></tr><tr><td>SDA</td><td>GPIO 11</td></tr>
+<tr><td>DC</td><td>GPIO 9</td></tr><tr><td>CS</td><td>GPIO 10</td></tr><tr><td>RST</td><td>GPIO 14</td></tr>
+</table><div class="small">CS and RST are optional on this module, but wire them: they make start-up reliable.</div></div>
+
+<h2>Downloads</h2>
+<div class="card">
+<a href="fw/bunny-face-v0.1.0-full.bin" download>bunny-face-v0.1.0-full.bin</a> – cable install at address 0x0<br>
+<a href="fw/bunny-face-v0.1.0-ota.bin" download>bunny-face-v0.1.0-ota.bin</a> – Wi-Fi update from the control page
+</div>
+
+<script type="module">
+import { ESPLoader, Transport } from "./lib/esptool.js";
+import { serial as usbSerial } from "./lib/serial-polyfill.js";
+const FW = "fw/bunny-face-v0.1.0-full.bin";
+const $ = id => document.getElementById(id);
+const log = s => { $("log").hidden = false; $("log").textContent += s; $("log").scrollTop = 1e9; };
+const term = { clean() { $("log").textContent = ""; }, writeLine(s) { log(s + "\n"); }, write(s) { log(s); } };
+
+async function pickPort() {
+  // Android Chrome: USB serial goes through WebUSB (CDC-ACM polyfill). Desktop: Web Serial.
+  const android = /Android/i.test(navigator.userAgent);
+  if (!android && "serial" in navigator) return navigator.serial.requestPort();
+  if ("usb" in navigator) return usbSerial.requestPort();
+  throw new Error("This browser can't reach USB devices. Use Chrome.");
+}
+
+$("go").onclick = async () => {
+  $("go").disabled = true; term.clean();
+  let transport;
+  try {
+    const port = await pickPort();
+    term.writeLine("Downloading firmware…");
+    const data = new Uint8Array(await (await fetch(FW, { cache: "no-store" })).arrayBuffer());
+    transport = new Transport(port, false);
+    const loader = new ESPLoader({ transport, baudrate: 460800, romBaudrate: 115200, terminal: term });
+    const chip = await loader.main();
+    term.writeLine("Chip: " + chip);
+    $("p").hidden = false;
+    await loader.writeFlash({
+      fileArray: [{ data, address: 0 }], flashMode: "keep", flashFreq: "keep", flashSize: "keep",
+      eraseAll: $("erase").checked, compress: true,
+      reportProgress: (i, done, total) => { $("p").value = done / total; },
+    });
+    await loader.after("hard_reset");
+    term.writeLine("\n✅ Done! The bunny restarts and says hi. Unplug and enjoy.");
+  } catch (e) {
+    term.writeLine("\n❌ " + (e.message || e));
+    term.writeLine("Tips: use the COM port and a data cable; if it can't connect, hold BOOT, tap RST, release BOOT, then Install again.");
+  } finally {
+    try { await transport?.disconnect(); } catch {}
+    $("go").disabled = false;
+  }
+};
+</script>
+</body></html>
