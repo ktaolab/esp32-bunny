@@ -60,7 +60,6 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <script type="module">
 import { ESPLoader, Transport } from "./lib/esptool.js";
 import { serial as usbSerial } from "./lib/serial-polyfill.js";
-const FW = "fw/bunny-face-v0.2.1-full.bin";
 const $ = id => document.getElementById(id);
 const log = s => { const L = $("log"); L.hidden = false; const atEnd = L.scrollTop + L.clientHeight >= L.scrollHeight - 20;
   L.textContent += s; if (atEnd && !L.dataset.hold) L.scrollTop = 1e9; $("copy").hidden = false; };
@@ -80,7 +79,14 @@ $("go").onclick = async () => {
   try {
     const port = await pickPort();
     term.writeLine("Downloading firmware…");
-    const data = new Uint8Array(await (await fetch(FW, { cache: "no-store" })).arrayBuffer());
+    // always ask which file is current (never a hard-coded name that can go stale in a cached page)
+    const L = await (await fetch("fw/latest.json?" + Date.now(), { cache: "no-store" })).json();
+    const res = await fetch("fw/" + L.full + "?" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error(`download failed (${res.status}); refresh the page and try again`);
+    const data = new Uint8Array(await res.arrayBuffer());
+    // a real ESP32-S3 image starts with the 0xE9 magic byte and is far bigger than a web page
+    if (data.length < 200000 || data[0] !== 0xE9) throw new Error("the download isn't firmware; nothing was written. Refresh the page and try again");
+    term.writeLine(`${L.version}: ${data.length} bytes, checked ✓`);
     transport = new Transport(port, false);
     const loader = new ESPLoader({ transport, baudrate: 460800, romBaudrate: 115200, terminal: term });
     const chip = await loader.main();
