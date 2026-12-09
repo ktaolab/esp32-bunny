@@ -13,7 +13,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 .small{font-size:13px;color:#777}
 </style></head><body>
 <h1>🐰 Bunny Face</h1>
-<div class="small">Firmware <b id="ver">v0.1.1</b> for the YD-ESP32-S3 + 1.28" round GC9A01 display. 13 moods, blinking, wandering eyes, auto mood cycle, phone control over Wi-Fi.</div>
+<div class="small">Firmware <b id="ver">v0.2.0</b> for the YD-ESP32-S3 + 1.28" round GC9A01 display. 13 moods, blinking, wandering eyes, auto mood cycle, phone control over Bluetooth, joins your Wi-Fi for internet.</div>
 <img src="faces.png" alt="all 13 faces">
 
 <h2>1 · Install from this phone (USB cable)</h2>
@@ -29,14 +29,16 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <div id="log" hidden></div>
 </div>
 
-<h2>2 · Control it</h2>
+<h2>2 · Control it (Bluetooth)</h2>
 <div class="card">
 <ol>
-<li>On the phone, join the Wi-Fi <b>BunnyFace-XXXX</b>, password <code>bunnybunny</code>. The name shows on the screen for 3 s at start-up.</li>
-<li>The control page pops up (or open <b>http://192.168.4.1</b>). If Android says "no internet", choose <i>stay connected</i>.</li>
+<li>Open <a href="control.html"><b>the remote</b></a> in Chrome on the phone (Bluetooth on) and tap <b>Connect</b>, then pick <i>BunnyFace-XXXX</i>.</li>
+<li>The first time, Android asks for a 6-digit code. It's shown on the bunny's screen. After that it reconnects without one.</li>
 <li>Tap a face. It holds for the time you choose, then the auto mood cycle takes over again. Untick <i>Auto mood</i> to keep one face.</li>
+<li>Under <b>Wi-Fi</b>, enter your network so the bunny gets internet. Its address shows there, and the same controls also work at <code>http://&lt;that address&gt;</code>.</li>
 </ol>
-Later updates don't need the cable: on the control page, under <i>Install firmware</i>, pick <code>bunny-face-…-ota.bin</code> (download it below while on normal Wi-Fi/data first).
+<b>Updates</b> need no cable: in the remote, tap <b>Install latest</b> (over Bluetooth, about a minute).
+<a href="control.html"><button style="margin-top:10px">Open the remote</button></a>
 </div>
 
 <h2>Wiring (display → ESP32-S3, J1 header at the USB end)</h2>
@@ -49,14 +51,14 @@ Later updates don't need the cable: on the control page, under <i>Install firmwa
 
 <h2>Downloads</h2>
 <div class="card">
-<a href="fw/bunny-face-v0.1.1-full.bin" download>bunny-face-v0.1.1-full.bin</a> – cable install at address 0x0<br>
-<a href="fw/bunny-face-v0.1.1-ota.bin" download>bunny-face-v0.1.1-ota.bin</a> – Wi-Fi update from the control page
+<a href="fw/bunny-face-v0.2.0-full.bin" download>bunny-face-v0.2.0-full.bin</a> – cable install at address 0x0<br>
+<a href="fw/bunny-face-v0.2.0-ota.bin" download>bunny-face-v0.2.0-ota.bin</a> – Wi-Fi update from the control page
 </div>
 
 <script type="module">
 import { ESPLoader, Transport } from "./lib/esptool.js";
 import { serial as usbSerial } from "./lib/serial-polyfill.js";
-const FW = "fw/bunny-face-v0.1.1-full.bin";
+const FW = "fw/bunny-face-v0.2.0-full.bin";
 const $ = id => document.getElementById(id);
 const log = s => { $("log").hidden = false; $("log").textContent += s; $("log").scrollTop = 1e9; };
 const term = { clean() { $("log").textContent = ""; }, writeLine(s) { log(s + "\n"); }, write(s) { log(s); } };

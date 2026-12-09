@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bunny Face remote</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff6ec;color:#2b1e28;margin:0;padding:16px;max-width:520px;margin:auto}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:#888;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+button{font-size:15px;border:0;border-radius:16px;padding:14px 4px;background:#fff;box-shadow:0 1px 4px #0002;color:#2b1e28}
+button .e{font-size:30px;display:block}button.on{background:#ffd6df;box-shadow:0 0 0 2px #f07a8c inset}
+button.main{background:#f07a8c;color:#fff;font-weight:600;width:100%;font-size:17px}
+.card{background:#fff;border-radius:16px;padding:12px 14px;margin:12px 0;box-shadow:0 1px 4px #0002}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+input[type=text],input[type=password],select{font-size:16px;padding:8px;border:1px solid #ddd;border-radius:10px;width:100%;box-sizing:border-box;margin:4px 0}
+progress{width:100%;height:14px}.hidden{display:none}#msg{font-size:13px;color:#666;margin-top:6px;white-space:pre-wrap}
+</style></head><body>
+<h1>🐰 Bunny Face remote</h1><div class="sub" id="st">Bluetooth · not connected</div>
+<div class="card"><button class="main" id="conn">Connect</button>
+<div class="sub" style="margin-top:8px">First time: Android asks for a <b>6-digit code</b>, which is shown on the bunny's screen.</div></div>
+
+<div id="ui" class="hidden">
+<div class="grid" id="g"></div>
+<div class="card row"><span>Auto mood</span><input type="checkbox" id="auto" style="width:24px;height:24px"></div>
+<div class="card row"><span>Tapped face lasts</span>
+<select id="hold" style="width:auto"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">until changed</option></select></div>
+
+<div class="card"><b>Wi-Fi (internet)</b><div class="sub" id="wst"></div>
+<input type="text" id="ssid" placeholder="network name" autocapitalize="off" autocomplete="off">
+<input type="password" id="pass" placeholder="password">
+<div class="row"><button id="wsave" style="flex:1;padding:10px">Join</button><button id="woff" style="flex:1;padding:10px">Forget</button></div></div>
+
+<div class="card"><b>Firmware</b><div class="sub" id="fwst"></div>
+<button id="latest" style="width:100%;padding:10px;margin-top:6px">Install latest</button>
+<div class="sub" style="margin-top:8px">or pick a <code>bunny-face-…-ota.bin</code>: <input type="file" id="f" accept=".bin"></div>
+<progress id="p" value="0" max="1" class="hidden"></progress><div id="msg"></div></div>
+</div>
+
+<script>
+const SVC="d2d5d60a-71f6-462e-9cc1-e8a3b2e6fbc9", CMD="84729efb-4fcd-4a8a-865d-434b86a78325", OTA="7bdd93f5-c96e-4d6e-a63c-c21e42d32db6";
+const E={neutral:"😐",happy:"😊",excited:"🤩",sad:"😢",cry:"😭",angry:"😠",surprised:"😮",sleepy:"😴",love:"😍",shy:"☺️",wink:"😉",confused:"😕",dizzy:"😵"};
+const $=id=>document.getElementById(id), enc=new TextEncoder(), dec=new TextDecoder();
+let dev, cmd, ota, state={};
+let busy=Promise.resolve();
+const send=t=>busy=busy.then(()=>cmd.writeValueWithResponse(enc.encode(t))).catch(e=>msg("send failed: "+e.message));
+const msg=t=>$("msg").textContent=t;
+
+function show(s){state=s;
+ $("st").textContent=`${dev?.name||""} · ${s.fw} · now: ${s.emotion}`+(s.hold?` (${s.hold}s)`:"");
+ $("auto").checked=s.auto;
+ document.querySelectorAll("#g button").forEach(b=>b.classList.toggle("on",b.dataset.e==s.emotion));
+ const w=s.wifi||{}; $("wst").textContent=!w.ssid?"not set":w.up?`connected to ${w.ssid} · ${w.ip}`:`joining ${w.ssid}…`;
+ if(w.ssid&&!$("ssid").value)$("ssid").value=w.ssid;
+ $("fwst").textContent="installed: "+s.fw;}
+
+for(const [n,em] of Object.entries(E)){const b=document.createElement("button");b.dataset.e=n;b.innerHTML=`<span class=e>${em}</span>${n}`;
+ b.onclick=()=>send(`e ${n} ${$("hold").value}`);$("g").appendChild(b);}
+$("auto").onchange=e=>send(`auto ${e.target.checked?1:0}`);
+$("wsave").onclick=()=>{if($("ssid").value)send(`wifi ${$("ssid").value}\t${$("pass").value}`);$("pass").value="";};
+$("woff").onclick=()=>send("wifi off");
+
+$("conn").onclick=async()=>{
+ try{
+  if(!navigator.bluetooth) throw new Error("This browser has no Web Bluetooth. Use Chrome on Android (or desktop Chrome).");
+  dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}],optionalServices:[SVC]});
+  dev.addEventListener("gattserverdisconnected",()=>{$("st").textContent="Bluetooth · disconnected";$("ui").classList.add("hidden");$("conn").textContent="Reconnect";});
+  $("conn").textContent="Connecting…";
+  const gatt=await dev.gatt.connect(), svc=await gatt.getPrimaryService(SVC);
+  cmd=await svc.getCharacteristic(CMD); ota=await svc.getCharacteristic(OTA);
+  // first secure read triggers pairing (code on the bunny's screen)
+  show(JSON.parse(dec.decode(await cmd.readValue())));
+  await cmd.startNotifications(); cmd.addEventListener("characteristicvaluechanged",e=>{try{show(JSON.parse(dec.decode(e.target.value)))}catch{}});
+  await ota.startNotifications();
+  $("ui").classList.remove("hidden");$("conn").textContent="Connected ✓";
+ }catch(e){$("conn").textContent="Connect";$("st").textContent="Bluetooth · "+e.message;}
+};
+
+// ---- firmware over Bluetooth ----
+const CHUNK=495;
+async function sha256Hex(b){return [...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function reply(ms){return new Promise((res,rej)=>{const t=setTimeout(()=>{ota.removeEventListener("characteristicvaluechanged",h);rej(new Error("no answer from the bunny"))},ms);
+ const h=e=>{clearTimeout(t);ota.removeEventListener("characteristicvaluechanged",h);res(dec.decode(e.target.value));};ota.addEventListener("characteristicvaluechanged",h);});}
+async function install(bytes){
+ $("p").classList.remove("hidden");$("p").value=0;
+ try{
+  const sha=await sha256Hex(bytes), w=t=>ota.writeValueWithResponse(enc.encode(t));
+  let r=reply(15000);await w(`BEGIN ${bytes.length} ${sha}`);r=await r;if(r!=="READY")throw new Error(r);
+  const t0=Date.now();
+  for(let i=0;i<bytes.length;i+=CHUNK){await ota.writeValueWithResponse(bytes.subarray(i,i+CHUNK));
+   $("p").value=Math.min(1,(i+CHUNK)/bytes.length);msg(`sending… ${Math.round($("p").value*100)}% · ${Math.round((Date.now()-t0)/1000)} s`);}
+  r=reply(30000);await w("END");r=await r;if(r!=="DONE")throw new Error(r);
+  msg("✅ Installed. The bunny restarts; tap Reconnect in a few seconds.");
+ }catch(e){msg("❌ "+e.message);try{await ota.writeValueWithResponse(enc.encode("ABORT"))}catch{}}
+}
+$("latest").onclick=async()=>{try{msg("downloading…");const L=await (await fetch("fw/latest.json",{cache:"no-store"})).json();
+ if(L.version===state.fw&&!confirm(`${L.version} is already installed. Install again?`))return msg("");
+ const b=new Uint8Array(await (await fetch("fw/"+L.ota,{cache:"no-store"})).arrayBuffer());
+ if(await sha256Hex(b)!==L.sha256)throw new Error("download was corrupted; try again");
+ msg(`installing ${L.version}…`);await install(b);}catch(e){msg("❌ "+e.message)}};
+$("f").onchange=async e=>{const f=e.target.files[0];if(f)await install(new Uint8Array(await f.arrayBuffer()));};
+</script></body></html>
