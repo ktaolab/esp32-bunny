@@ -13,7 +13,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 .small{font-size:13px;color:#777}
 </style></head><body>
 <h1>🐰 Bunny Face</h1>
-<div class="small">Firmware <b id="ver">v0.2.4</b> for the YD-ESP32-S3 + 1.28" round GC9A01 display. 13 moods, blinking, wandering eyes, auto mood cycle, phone control over Bluetooth, joins your Wi-Fi for internet.</div>
+<div class="small">Firmware <b id="ver">v0.2.5</b> for the YD-ESP32-S3 + 1.28" round GC9A01 display. 13 moods, blinking, wandering eyes, auto mood cycle, phone control over Bluetooth, joins your Wi-Fi for internet.</div>
 <img src="faces.png" alt="all 13 faces">
 
 <h2>1 · Install from this phone (USB cable)</h2>
@@ -23,6 +23,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <li>Plug the bunny into the phone with a USB-C to USB-C cable. Use the board's <b>COM</b> port (the bunny's back socket).</li>
 <li>Tap <b>Install</b>, pick the device in the list (<i>USB Single Serial</i> / <i>CH343</i>, or <i>USB JTAG/serial</i> on the other port), and allow it.</li>
 </ol>
+<label class="small"><input type="checkbox" id="alt"> <b>pin test:</b> display on the other end of the board (CS 4, DC 5, SDA 6, SCL 7, RST 15, VCC 3V3)</label><br>
 <label class="small"><input type="checkbox" id="erase"> erase the whole chip first (only if it misbehaves after installing)</label><br><br>
 <button id="go">Install</button>
 <button id="mon" style="margin-top:10px;background:#6b5b73">Show start-up log</button>
@@ -53,8 +54,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 
 <h2>Downloads</h2>
 <div class="card">
-<a href="fw/bunny-face-v0.2.4-full.bin" download>bunny-face-v0.2.4-full.bin</a> – cable install at address 0x0<br>
-<a href="fw/bunny-face-v0.2.4-ota.bin" download>bunny-face-v0.2.4-ota.bin</a> – update without a cable (remote, or http://– Wi-Fi update from the control pagelt;bunny address– Wi-Fi update from the control pagegt;)
+<a href="fw/bunny-face-v0.2.5-full.bin" download>bunny-face-v0.2.5-full.bin</a> – cable install at address 0x0<br>
+<a href="fw/bunny-face-v0.2.5-ota.bin" download>bunny-face-v0.2.5-ota.bin</a> – update without a cable (remote, or http://– Wi-Fi update from the control pagelt;bunny address– Wi-Fi update from the control pagegt;)
 </div>
 
 <script type="module">
@@ -81,12 +82,13 @@ $("go").onclick = async () => {
     term.writeLine("Downloading firmware…");
     // always ask which file is current (never a hard-coded name that can go stale in a cached page)
     const L = await (await fetch("fw/latest.json?" + Date.now(), { cache: "no-store" })).json();
-    const res = await fetch("fw/" + L.full + "?" + Date.now(), { cache: "no-store" });
+    const file = $("alt").checked ? L.alt_full : L.full;
+    const res = await fetch("fw/" + file + "?" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error(`download failed (${res.status}); refresh the page and try again`);
     const data = new Uint8Array(await res.arrayBuffer());
     // a real ESP32-S3 image starts with the 0xE9 magic byte and is far bigger than a web page
     if (data.length < 200000 || data[0] !== 0xE9) throw new Error("the download isn't firmware; nothing was written. Refresh the page and try again");
-    term.writeLine(`${L.version}: ${data.length} bytes, checked ✓`);
+    term.writeLine(`${file}: ${data.length} bytes, checked ✓`);
     transport = new Transport(port, false);
     const loader = new ESPLoader({ transport, baudrate: 460800, romBaudrate: 115200, terminal: term });
     const chip = await loader.main();
