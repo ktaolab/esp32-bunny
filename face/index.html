@@ -23,7 +23,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <li>Plug the bunny into the phone with a USB-C to USB-C cable. Use the board's <b>COM</b> port (the bunny's back socket).</li>
 <li>Tap <b>Install</b>, pick the device in the list (<i>USB Single Serial</i> / <i>CH343</i>, or <i>USB JTAG/serial</i> on the other port), and allow it.</li>
 </ol>
-<label class="small"><input type="checkbox" id="alt"> <b>pin test:</b> display on the other end of the board (CS 4, DC 5, SDA 6, SCL 7, RST 15, VCC 3V3)</label><br>
+<label class="small"><b>What to install</b><br><select id="which" style="font-size:15px;padding:6px;border-radius:8px;margin:4px 0;width:100%">
+<option value="full">Bunny Face – display on 12/11/10/9/14 (normal)</option>
+<option value="alt_full">Bunny Face – display on 7/6/4/5/15 (pin test wiring)</option>
+<option value="adafruit_main">Display check, Adafruit library – pins 12/11/10/9/14</option>
+<option value="adafruit_alt">Display check, Adafruit library – pins 7/6/4/5/15</option>
+</select></label><br>
 <label class="small"><input type="checkbox" id="erase"> erase the whole chip first (only if it misbehaves after installing)</label><br><br>
 <button id="go">Install</button>
 <button id="mon" style="margin-top:10px;background:#6b5b73">Show start-up log</button>
@@ -82,7 +87,7 @@ $("go").onclick = async () => {
     term.writeLine("Downloading firmware…");
     // always ask which file is current (never a hard-coded name that can go stale in a cached page)
     const L = await (await fetch("fw/latest.json?" + Date.now(), { cache: "no-store" })).json();
-    const file = $("alt").checked ? L.alt_full : L.full;
+    const file = L[$("which").value];
     const res = await fetch("fw/" + file + "?" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error(`download failed (${res.status}); refresh the page and try again`);
     const data = new Uint8Array(await res.arrayBuffer());
