@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 bunny — round-screen hood face</title>
+<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:720px;margin:0 auto;padding:18px;color:#223;background:#f6f8f6}
+h1{color:#3d6b4c;margin-bottom:4px} h2{margin-top:26px;color:#3d6b4c;font-size:1.15em}
+.big{display:block;text-align:center;background:#3d6b4c;color:#fff;padding:16px;border-radius:12px;text-decoration:none;font-weight:700;font-size:1.1em;margin:16px 0}
+ul{list-style:none;padding:0} li{background:#fff;border-radius:10px;padding:12px 14px;margin:8px 0;box-shadow:0 1px 3px #0001}
+li a{font-weight:600;color:#1d4f8f;text-decoration:none} .s{color:#888;font-size:.85em;margin-left:6px} .n{color:#666;font-size:.88em;margin-top:4px}
+img{width:100%;border-radius:12px;margin:8px 0} .tip{background:#fff7e0;border-radius:10px;padding:12px 14px}</style></head><body>
+<h1>Round-screen hood face</h1><div>v2 sitting bunny, 72 mm head, 1.28" GC9A01 round display. <b>Preview: not test-printed yet.</b> <a href="./">← all files</a></div>
+<img src="round/face.jpg" alt="face close-up"><img src="round/front.jpg" alt="front view"><img src="round/exploded.jpg" alt="exploded view">
+<h2>What's new</h2><ul>
+<li>The face is a separate <b>cream</b> part inside a green "hood". The screen's cream background matches it, so the whole cream face reads as the face.</li>
+<li>Display mounts <b>pins UP</b>. Install firmware <b>v0.3.0</b> or newer (<a href="face/">phone installer</a>); it turns the picture to match. Send <code>rot 0</code> from the remote if you ever mount it pins-down.</li>
+<li>The board's front rests on a step in the pocket (the glass is smaller than the board and doesn't touch). A backing ring and 2 × M2×8 self-tapping screws hold it from behind.</li>
+<li>Body, arms, legs, ears, base and USB are unchanged: use the <a href="index.html#v2">v2 files</a> for those.</li></ul>
+<h2>Files</h2><ul>
+<li><a href="round/head_front.stl" download>head_front.stl</a> <span class="s">13 MB</span><div class="n">green. Replaces the v2 head_front. Print it upright like v2.</div></li>
+<li><a href="round/head_back.stl" download>head_back.stl</a> <span class="s">9 MB</span><div class="n">green. Same as v2 apart from the deeper face cut; reprint it so the halves match.</div></li>
+<li><a href="round/face_insert.stl" download>face_insert.stl</a> <span class="s">0.7 MB</span><div class="n">CREAM / ivory PLA. Print FACE DOWN on the bed (smooth face), no supports.</div></li>
+<li><a href="round/screen_ring.stl" download>screen_ring.stl</a> <span class="s">0.1 MB</span><div class="n">any colour. Print flat, flange down.</div></li></ul>
+<h2>Assembly</h2><ul>
+<li>1. Put the display into the back of the face insert, glass first and pins at the TOP.</li>
+<li>2. Lay the screen ring on the back of the display (gap at the top for the pins) and fit 2 × M2×8 self-tapping screws. Tighten until snug only.</li>
+<li>3. Plug the 7 wires onto the display (RST 14, CS 10, DC 9, SDA 11, SCL 12, GND, VCC → 3V3).</li>
+<li>4. Push the face insert into the front head half from the inside until it sits behind the green rim, then glue its flange (a few dots of CA or hot glue).</li>
+<li>5. Route the wires back over the board top and down in front of the ESP32 pins, then close the head as in v2.</li></ul>
+<h2>Check before printing</h2><ul>
+<li>Nothing on the back of the display should sit within 1.6 mm of the round edge: that's where the ring presses.</li>
+<li>The blue board is assumed to be 1.6 mm thick (it sets the pocket step).</li></ul>
+</body></html>
