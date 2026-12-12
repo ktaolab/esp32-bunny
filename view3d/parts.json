@@ -1,0 +1,191 @@
+{
+"head_front": {
+"label": "Head front (green)",
+"group": "print",
+"size": [
+42.0,
+76.9,
+60.5
+]
+},
+"head_back": {
+"label": "Head back (green)",
+"group": "print",
+"size": [
+22.5,
+71.8,
+58.0
+]
+},
+"face_insert": {
+"label": "Face insert (cream)",
+"group": "print",
+"size": [
+20.5,
+52.4,
+50.0
+]
+},
+"screen_ring": {
+"label": "Screen twist-lock ring",
+"group": "print",
+"size": [
+14.6,
+43.7,
+41.8
+]
+},
+"torso_front": {
+"label": "Body front",
+"group": "print",
+"size": [
+43.2,
+60.8,
+53.5
+]
+},
+"torso_back": {
+"label": "Body back",
+"group": "print",
+"size": [
+16.8,
+55.1,
+53.5
+]
+},
+"cart_tray": {
+"label": "ESP32 cartridge tray",
+"group": "print",
+"size": [
+19.2,
+31.7,
+76.5
+]
+},
+"cart_frame": {
+"label": "Cartridge pin frame",
+"group": "print",
+"size": [
+6.2,
+31.7,
+75.3
+]
+},
+"arm_L": {
+"label": "Arm L",
+"group": "print",
+"size": [
+16.9,
+26.5,
+27.9
+]
+},
+"arm_R": {
+"label": "Arm R",
+"group": "print",
+"size": [
+16.9,
+26.5,
+27.9
+]
+},
+"leg_L": {
+"label": "Leg L",
+"group": "print",
+"size": [
+26.5,
+20.9,
+19.4
+]
+},
+"leg_R": {
+"label": "Leg R",
+"group": "print",
+"size": [
+26.5,
+20.9,
+19.4
+]
+},
+"ear_L": {
+"label": "Ear L",
+"group": "print",
+"size": [
+16.4,
+27.8,
+57.7
+]
+},
+"ear_R": {
+"label": "Ear R",
+"group": "print",
+"size": [
+16.4,
+27.8,
+57.7
+]
+},
+"tail": {
+"label": "Tail",
+"group": "print",
+"size": [
+14.1,
+13.9,
+14.0
+]
+},
+"base_cup": {
+"label": "Base cup",
+"group": "print",
+"size": [
+80.0,
+80.0,
+6.0
+]
+},
+"base_lid": {
+"label": "Base lid",
+"group": "print",
+"size": [
+80.0,
+80.0,
+4.1
+]
+},
+"esp32": {
+"label": "ESP32-S3 board",
+"group": "elec",
+"size": [
+5.2,
+28.0,
+63.8
+]
+},
+"display": {
+"label": "Round display",
+"group": "elec",
+"size": [
+15.4,
+37.9,
+44.6
+]
+},
+"usb_adapter": {
+"label": "USB-C 90\u00b0 adapter",
+"group": "elec",
+"size": [
+21.7,
+12.0,
+8.6
+]
+},
+"qi_board": {
+"label": "Qi receiver",
+"group": "elec",
+"size": [
+36.2,
+13.2,
+3.9
+]
+}
+}

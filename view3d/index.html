@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ESP32 bunny — 3D view</title>
+<style>
+html,body{margin:0;height:100%;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#eef1ee;color:#223;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:fixed;top:0;left:0;right:0;padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+h1{font-size:1.05em;margin:0 8px 0 0;color:#3d6b4c}
+button{border:0;border-radius:18px;padding:8px 13px;font-size:.92em;background:#fff;color:#223;box-shadow:0 1px 3px #0002;cursor:pointer}
+button.on{background:#3d6b4c;color:#fff}
+#parts{position:fixed;left:0;right:0;bottom:0;padding:8px 10px 12px;display:flex;gap:7px;overflow-x:auto;background:linear-gradient(#eef1ee00,#eef1eeee 30%)}
+#parts button{white-space:nowrap;flex:none}
+#info{position:fixed;top:100px;left:12px;background:#fffd;border-radius:10px;padding:8px 11px;font-size:.88em;display:none;max-width:70%}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.1em;color:#3d6b4c}
+a{color:#1d4f8f}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="load">Loading 3D model… (5 MB)</div>
+<div id="top"><h1>🐰 Bunny 3D</h1>
+<button id="bFull" class="on">Full bunny</button><button id="bExp">Exploded</button><button id="bElec">Electronics</button><button id="bSpin">Spin</button>
+<a href="../round.html" style="font-size:.9em;margin-left:4px">← files</a></div>
+<div id="info"></div>
+<div id="parts"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './lib/controls/OrbitControls.js';
+import { GLTFLoader } from './lib/loaders/GLTFLoader.js';
+import { toCreasedNormals, mergeVertices } from './lib/utils/BufferGeometryUtils.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef1ee);
+const cam = new THREE.PerspectiveCamera(32, 1, 1, 5000);
+const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.autoRotateSpeed = 2.0;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f88, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(300, 500, 400); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.8); fill.position.set(-400, 200, -300); scene.add(fill);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), new THREE.MeshStandardMaterial({ color: 0xdfe3df, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);   // model is z-up, mm
+// exploded-view offsets (model coords, mm)
+const OFF = { head_front: [0, 0, 110], head_back: [-30, 0, 110], face_insert: [40, 0, 110], display: [28, 0, 110], screen_ring: [16, 0, 110],
+  torso_front: [0, 0, 40], torso_back: [-45, 0, 40], cart_tray: [-25, 0, 40], cart_frame: [-12, 0, 40], esp32: [-18, 0, 40], usb_adapter: [-25, 0, 40],
+  ear_L: [0, 0, 150], ear_R: [0, 0, 150], arm_L: [0, 25, 40], arm_R: [0, -25, 40], leg_L: [20, 12, 36], leg_R: [20, -12, 36],
+  tail: [-75, 0, 40], base_cup: [0, 0, 0], base_lid: [0, 0, 18], qi_board: [0, 0, 9] };   // base stays on the table, the rest lifts
+const nodes = {}; let meta = {}; let exploded = 0, expTarget = 0, showElec = false, solo = null, needFrame = false;
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+function frame(obj, dist = 1.25) {
+  const box = new THREE.Box3().setFromObject(obj); const c = box.getCenter(new THREE.Vector3()); const s = box.getSize(new THREE.Vector3()).length();
+  const d = s * dist / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / 2 * (cam.aspect < 1 ? 1.15 : 0.9);
+  const dir = new THREE.Vector3(0.75, 0.35, 0.6).normalize();
+  cam.position.copy(c).addScaledVector(dir, d); ctl.target.copy(c); ctl.update();
+}
+function applyVis() {
+  for (const [k, n] of Object.entries(nodes)) {
+    const elec = meta[k] && meta[k].group === 'elec';
+    n.visible = solo ? k === solo || (solo === 'display' && k === 'screen') : (!elec || showElec || k === 'display' || k === 'screen');
+  }
+}
+const info = document.getElementById('info');
+function setSolo(k) {
+  solo = k; applyVis();
+  document.querySelectorAll('#parts button').forEach(b => b.classList.toggle('on', b.dataset.k === (k || '')));
+  document.getElementById('bFull').classList.toggle('on', !k);
+  if (k) { const m = meta[k]; info.style.display = 'block';
+    info.innerHTML = `<b>${m.label}</b><br>${m.size[0]} × ${m.size[1]} × ${m.size[2]} mm` + (m.group !== 'print' ? '<br>bought part (reference)' : m.file ? `<br><a href="../${m.file}" download>Download STL</a>` : '<br>same as v2: <a href="../index.html#v2">v2 files</a>');
+    frame(nodes[k], 1.6);
+  } else { info.style.display = 'none'; frame(root); }
+}
+
+const [gltf, parts, scr] = await Promise.all([
+  new GLTFLoader().loadAsync('bunny.glb'), fetch('parts.json').then(r => r.json()), fetch('screen.json').then(r => r.json())]);
+meta = parts;
+const FILES = { head_front: 'round/head_front.stl', head_back: 'round/head_back.stl', face_insert: 'round/face_insert.stl', screen_ring: 'round/screen_ring.stl' };
+for (const k in meta) meta[k].file = FILES[k];
+gltf.scene.traverse(o => {
+  if (!o.isMesh) return;
+  let g = o.geometry; g.deleteAttribute('normal'); g = mergeVertices(g, 1e-3);
+  o.geometry = toCreasedNormals(g, THREE.MathUtils.degToRad(40));
+  o.material.side = THREE.DoubleSide;
+});
+for (const k of Object.keys(meta)) {
+  const n = gltf.scene.getObjectByName(k); if (!n) continue;
+  n.userData.base = n.position.clone(); nodes[k] = n;
+}
+while (gltf.scene.children.length) root.add(gltf.scene.children[0]);
+// the real firmware face on the round glass
+{
+  const tex = await new THREE.TextureLoader().loadAsync('face.png'); tex.colorSpace = THREE.SRGBColorSpace;
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(scr.d / 2, 96), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
+  const n = new THREE.Vector3(...scr.n), up = new THREE.Vector3(...scr.up), rt = new THREE.Vector3().crossVectors(n, up);   // image right = viewer's right (-y)
+  disc.matrix.makeBasis(rt, up, n).setPosition(new THREE.Vector3(...scr.c).addScaledVector(n, 0.05));
+  disc.matrixAutoUpdate = false; disc.userData.base = new THREE.Vector3(); disc.userData.fixed = disc.matrix.clone();
+  root.add(disc); nodes.screen = disc; OFF.screen = OFF.display;
+}
+document.getElementById('load').remove();
+const bar = document.getElementById('parts');
+const order = ['face_insert', 'head_front', 'head_back', 'screen_ring', 'torso_front', 'torso_back', 'cart_tray', 'cart_frame', 'arm_L', 'arm_R', 'leg_L', 'leg_R', 'ear_L', 'ear_R', 'tail', 'base_cup', 'base_lid', 'display', 'esp32', 'usb_adapter', 'qi_board'];
+for (const k of order) if (meta[k]) { const b = document.createElement('button'); b.textContent = meta[k].label; b.dataset.k = k; b.onclick = () => setSolo(solo === k ? null : k); bar.appendChild(b); }
+document.getElementById('bFull').onclick = () => setSolo(null);
+const bExp = document.getElementById('bExp'); bExp.onclick = () => { expTarget = expTarget ? 0 : 1; bExp.classList.toggle('on', !!expTarget); needFrame = true; };
+const bElec = document.getElementById('bElec'); bElec.onclick = () => { showElec = !showElec; bElec.classList.toggle('on', showElec); applyVis(); };
+const bSpin = document.getElementById('bSpin'); bSpin.onclick = () => { ctl.autoRotate = !ctl.autoRotate; bSpin.classList.toggle('on', ctl.autoRotate); };
+// ghost the shells a little when the electronics are shown, so you can see them inside
+function ghost() { for (const k of ['head_front', 'head_back', 'torso_front', 'torso_back', 'face_insert']) if (nodes[k]) { const m = nodes[k].material; m.transparent = showElec && !solo; m.opacity = showElec && !solo ? 0.35 : 1; m.depthWrite = !(showElec && !solo); } }
+applyVis(); frame(root);
+{ const q = new URLSearchParams(location.search);   // shareable views: ?exp=1  ?elec=1  ?part=face_insert  ?spin=1
+  if (q.get('exp')) { expTarget = exploded = 1; bExp.classList.add('on'); needFrame = true; }
+  if (q.get('elec')) bElec.click();
+  if (q.get('spin')) bSpin.click();
+  if (q.get('part') && meta[q.get('part')]) setSolo(q.get('part')); else frame(root); }
+renderer.setAnimationLoop(() => {
+  exploded += (expTarget - exploded) * 0.12;
+  for (const [k, n] of Object.entries(nodes)) {
+    const o = OFF[k] || [0, 0, 0];
+    if (n.userData.fixed) { n.matrix.copy(n.userData.fixed); n.matrix.elements[12] += o[0] * exploded; n.matrix.elements[13] += o[1] * exploded; n.matrix.elements[14] += o[2] * exploded; }
+    else n.position.set(n.userData.base.x + o[0] * exploded, n.userData.base.y + o[1] * exploded, n.userData.base.z + o[2] * exploded);
+  }
+  if (needFrame && Math.abs(expTarget - exploded) < 0.01) { needFrame = false; root.updateMatrixWorld(true); frame(solo ? nodes[solo] : root, solo ? 1.6 : 1.25); }
+  ghost(); ctl.update(); renderer.render(scene, cam);
+});
+</script></body></html>
