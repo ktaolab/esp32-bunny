@@ -14,18 +14,18 @@ img{width:100%;border-radius:12px;margin:8px 0} .tip{background:#fff7e0;border-r
 <li>The board's front rests on a step in the pocket (the glass is smaller than the board and doesn't touch). A <b>twist-lock</b> backing ring holds it from behind: no screws, nothing bends, and it twists back out.</li>
 <li>Body, arms, legs, ears, base and USB are unchanged: use the <a href="index.html#v2">v2 files</a> for those.</li></ul>
 <h2>Files</h2><ul>
-<li><a href="round/head_front.stl" download>head_front.stl</a> <span class="s">13 MB</span><div class="n">green. Replaces the v2 head_front. Print it upright like v2.</div></li>
-<li><a href="round/head_back.stl" download>head_back.stl</a> <span class="s">9 MB</span><div class="n">green. Same as v2 apart from the deeper face cut; reprint it so the halves match.</div></li>
-<li><a href="round/face_insert.stl" download>face_insert.stl</a> <span class="s">0.7 MB</span><div class="n">CREAM / ivory PLA. Print FACE DOWN on the bed (smooth face), no supports.</div></li>
-<li><a href="round/screen_ring.stl" download>screen_ring.stl</a> <span class="s">0.1 MB</span><div class="n">any colour. Print flat, flange down (the 3 lugs point up).</div></li></ul>
+<li><a href="round/head_front.stl" download>head_front.stl</a> <span class="s">13 MB</span><div class="n">green. Replaces the v2 head_front. Print upright like v2, supports OFF (only overhang: a 1.6 mm ledge at the top of the face pocket, it prints fine).</div></li>
+<li><a href="round/head_back.stl" download>head_back.stl</a> <span class="s">9 MB</span><div class="n">green. Reprint it: the head wall is now 2.8 mm and the seam moved back so no part of it is thinner than 1.2 mm. Supports from the plate only.</div></li>
+<li><a href="round/face_insert.stl" download>face_insert.stl</a> <span class="s">0.7 MB</span><div class="n">CREAM / ivory PLA. Print FACE DOWN on the bed (smooth face). No supports needed.</div></li>
+<li><a href="round/screen_ring.stl" download>screen_ring.stl</a> <span class="s">0.1 MB</span><div class="n">any colour. Print flat, flange down. No supports needed.</div></li>
 <img src="round/lock_open.jpg" alt="twist-lock ring, back of the face insert"><h2>Assembly</h2><ul>
 <li>1. Put the display into the back of the face insert, glass first and pins at the TOP.</li>
-<li>2. Hold the screen ring turned about 20° (a ⅙ turn) toward the bunny's left, so its 3 lugs line up with the 3 grooves in the pocket wall. Push it in against the display, then turn it back until it stops. It tightens as it turns.</li>
+<li>2. Turn the screen ring until its 2 lugs line up with the 2 grooves in the pocket wall (left and right), push it in against the display, then turn it about ⅙ of a turn until it stops. It tightens as it turns. Turn it back to take the display out.</li>
 <li>3. Plug the 7 wires onto the display (RST 14, CS 10, DC 9, SDA 11, SCL 12, GND, VCC → 3V3).</li>
-<li>4. Push the face insert into the front head half from the inside until it sits behind the green rim, then glue its flange (a few dots of CA or hot glue).</li>
+<li>4. Push the face insert into the front head half from the inside until its edge stops behind the green hood lip, then glue it there (a few dots of CA or hot glue on the back of the lip).</li>
 <li>5. Route the wires back over the board top and down in front of the ESP32 pins, then close the head as in v2.</li></ul>
 <h2>Check before printing</h2><ul>
 <li>Nothing on the back of the display should sit within 1.6 mm of the round edge: that's where the ring presses.</li>
-<li>The twist-lock ledges are 1.1 mm overhangs when the face prints face-down: they print fine without support.</li>
+<li>Printability check passed: nothing thinner than 1.2 mm, no supports on any thin feature, nothing that has to bend.</li>
 <li>The blue board is assumed to be 1.6 mm thick (it sets the pocket step).</li></ul>
 </body></html>

@@ -3,7 +3,7 @@
 "label": "Head front (green)",
 "group": "print",
 "size": [
-42.0,
+46.5,
 76.9,
 60.5
 ]
@@ -12,26 +12,26 @@
 "label": "Head back (green)",
 "group": "print",
 "size": [
-22.5,
-71.8,
-58.0
+36.0,
+64.9,
+55.8
 ]
 },
 "face_insert": {
 "label": "Face insert (cream)",
 "group": "print",
 "size": [
-20.5,
-52.4,
-50.0
+22.4,
+49.5,
+49.9
 ]
 },
 "screen_ring": {
 "label": "Screen twist-lock ring",
 "group": "print",
 "size": [
-14.6,
-43.7,
+16.1,
+49.7,
 41.8
 ]
 },
