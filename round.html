@@ -8,6 +8,10 @@ li a{font-weight:600;color:#1d4f8f;text-decoration:none} .s{color:#888;font-size
 img{width:100%;border-radius:12px;margin:8px 0} .tip{background:#fff7e0;border-radius:10px;padding:12px 14px}</style></head><body>
 <h1>Round-screen hood face</h1><div>v2 sitting bunny, 72 mm head, 1.28" GC9A01 round display. <b>Preview: not test-printed yet.</b> <a href="./">← all files</a></div>
 <a href="view3d/" style="display:block;text-align:center;background:#3d6b4c;color:#fff;padding:14px;border-radius:12px;text-decoration:none;font-weight:700;margin:12px 0">🧊 Open the 3D view: full bunny, exploded, every part</a><img src="round/face.jpg" alt="face close-up"><img src="round/front.jpg" alt="front view"><img src="round/exploded.jpg" alt="exploded view">
+<h2>Test print first (~9 g, about an hour)</h2><div class="tip">Print these 3 small pieces before the full head. Then check: (1) with the 7 plugs pushed on, the display sits flat in the face piece and the black ribbon strip doesn't stop it; (2) the ring twists shut firmly with no rattle; (3) the face piece drops into the head band and stops on the lip; (4) the whole picture shows in the window, with no black border.</div><ul>
+<li><a href="round/test/test_face_insert.stl" download>test_face_insert.stl</a> <div class="n">the real face insert. Cream PLA, face down, no supports.</div></li>
+<li><a href="round/test/test_screen_ring.stl" download>test_screen_ring.stl</a> <div class="n">the real screen ring. Flat, flange down, no supports.</div></li>
+<li><a href="round/test/test_head_band.stl" download>test_head_band.stl</a> <div class="n">a 7 mm band of head_front around the face opening. Face lip down.</div></li></ul>
 <h2>What's new</h2><ul>
 <li>The face is a separate <b>cream</b> part inside a green "hood". The screen's cream background matches it, so the whole cream face reads as the face.</li>
 <li>Display mounts <b>pins UP</b>. Install firmware <b>v0.3.0</b> or newer (<a href="face/">phone installer</a>); it turns the picture to match. Send <code>rot 0</code> from the remote if you ever mount it pins-down.</li>
@@ -25,7 +29,8 @@ img{width:100%;border-radius:12px;margin:8px 0} .tip{background:#fff7e0;border-r
 <li>4. Push the face insert into the front head half from the inside until its edge stops behind the green hood lip, then glue it there (a few dots of CA or hot glue on the back of the lip).</li>
 <li>5. Route the wires back over the board top and down in front of the ESP32 pins, then close the head as in v2.</li></ul>
 <h2>Check before printing</h2><ul>
-<li>Nothing on the back of the display should sit within 1.6 mm of the round edge: that's where the ring presses.</li>
-<li>Printability check passed: nothing thinner than 1.2 mm, no supports on any thin feature, nothing that has to bend.</li>
-<li>The blue board is assumed to be 1.6 mm thick (it sets the pocket step).</li></ul>
+<li>Built from caliper measurements of the real module (2026-12-13): board 37.84 mm, glass 35.52 mm (centred), board 1.67 mm thick, stack 4.08 mm (4.88 with back parts), picture 33.5 mm, pins 1.3 mm from the tab edge, ribbon strip from 4.65 mm to the glass edge.</li>
+<li>Still an estimate: the Dupont plug length (standard 14 mm housing). The test print checks it.</li>
+<li>Back of the display: nearest part is ~8 mm in from the round edge, so the outer 1.6 mm the ring presses is bare board.</li>
+<li>Printability check passed: no spot thinner than 0.8 mm, no supports on any thin feature, nothing that has to bend. Head halves: tree supports from the plate only, 0.2 mm top Z gap, 2–3 interface layers.</li></ul>
 </body></html>
